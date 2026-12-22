@@ -1,6 +1,7 @@
 #include "Robot.h"
 
 void Robot::begin(){
+    Wire.begin(21, 19);
     pwm.begin();
     pwm.setPWMFreq(50);
 
@@ -37,11 +38,11 @@ void Robot::begin(){
 }
 
 void Robot::stand(){
-    frontLeft.moveFoot(30,-200);
-    frontRight.moveFoot(30,-200);
+    frontLeft.moveFoot(30,-170);
+    frontRight.moveFoot(30,-170);
 
-    rearLeft.moveFoot(30,-200);
-    rearRight.moveFoot(30,-200);
+    rearLeft.moveFoot(-30,-170);
+    rearRight.moveFoot(-30,-170);
 }
 
 void Robot::crouch(){
@@ -89,23 +90,20 @@ void Robot::walk()
     // Front Left
     phase = gait.getPhase(t, offsets[0]);
     gait.getFootPosition(phase,x,y);
-    Serial.print(x);
-    Serial.print(", ");
-    Serial.println(y);
-    frontLeft.moveFoot(x,y);
+    frontLeft.moveFoot(x+30,y);
 
     // Front Right
     phase = gait.getPhase(t, offsets[1]);
     gait.getFootPosition(phase,x,y);
-    frontRight.moveFoot(x,y);
+    frontRight.moveFoot(x+30,y);
 
     // Rear Left
     phase = gait.getPhase(t, offsets[2]);
     gait.getFootPosition(phase,x,y);
-    rearLeft.moveFoot(x,y);
+    rearLeft.moveFoot(x-30,y);
 
     // Rear Right
     phase = gait.getPhase(t, offsets[3]);
     gait.getFootPosition(phase,x,y);
-    rearRight.moveFoot(x,y);
+    rearRight.moveFoot(x-30,y);
 }

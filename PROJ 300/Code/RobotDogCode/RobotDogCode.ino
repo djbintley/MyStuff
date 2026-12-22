@@ -1,19 +1,20 @@
 #include "Robot.h"
+#include "Controller.h"
 /*
 PWM Breakout Channels
 
-0  - Front Left Wheel A
-1  - Front Left Wheel B
+0  - Front Left Wheel -
+1  - Front Left Wheel +
 
-2  - Front Right Wheel A
-3  - Front Right Wheel B
+2  - Front Right Wheel +
+3  - Front Right Wheel -
 
-4  - Rear Left Wheel A
-5  - Rear Left Wheel B
+4  - Rear Left Wheel -
+5  - Rear Left Wheel +
 
-6  - Rear Right Wheel A
-7  - Rear Right Wheel B
-d
+6  - Rear Right Wheel +
+7  - Rear Right Wheel -
+
 8  - Front Left Shoulder - Second from bottom left - invert + 10 degrees
 9  - Front Left Knee - Third from bottom right +3
 
@@ -31,7 +32,7 @@ d
 // TODO:
 //Webcam?
 //Callibrate angletoPWM()
-//PS4 controller
+
 
 //Robot robot;
 
@@ -40,33 +41,30 @@ void setup(){
     pinMode(LED_BUILTIN, OUTPUT);
     digitalWrite(LED_BUILTIN, HIGH);  
     Serial.begin(115200);
-    const uint8_t* addr = BP32.localBdAddress();
-    Serial.printf("BD Addr: %2X:%2X:%2X:%2X:%2X:%2X\n", addr[0], addr[1], addr[2], addr[3], addr[4], addr[5]);
-    //robot.begin();
-    //robot.drive(0,0);
-    delay(2000);
+    Startup();
+    delay(500);
+    Serial.print("Reset reason: ");
+    Serial.println(esp_reset_reason());
+    Wire.begin(21, 22);
+    Wire.setClock(100000); // 100kHz 
+    Wire.setTimeOut(10);
     // Setup the Bluepad32 callbacks
     BP32.setup(&onConnectedController, &onDisconnectedController);
     BP32.enableVirtualDevice(false);
-    Serial.println();
-    Serial.println();
-    Serial.println("Good Morning");
-    //robot.stand();
-    //robot.crouch();
+    BP32.forgetBluetoothKeys();
 }
 
 void loop(){
     // This call fetches all the controllers' data.
     bool dataUpdated = BP32.update();
-    if (dataUpdated)processControllers();
+    if (dataUpdated) processControllers();
     vTaskDelay(1);
-    delay(150);
-
-
+    delay(20);
     //calibrationMode();
     //PositionMode();
 }
 
+/*
 int x = 30;
 int y = -200;
 
@@ -138,3 +136,4 @@ void calibrationMode(){
         }
     }
 }
+*/

@@ -57,6 +57,7 @@ void loop(){
     delay(2000);
     robot.drive(-100,-100);
     delay(2000);
+    robot.drive(0,0);
     robot.crouch();
     delay(2000);
 

@@ -38,14 +38,11 @@ void Leg::setAngles(float shoulder, float knee)
     _pwm->setPWM(shoulderServo,0,angleToPWM(shoulder));
     _pwm->setPWM(kneeServo,0,angleToPWM(knee));
 
-
-    Serial.print("Final Shoulder: ");
-    Serial.println(shoulder);
-    Serial.println();
 }
 
-void Leg::moveFoot(float x, float y)
-{
+
+void Leg::moveFoot(float x, float y){
+
     float d = sqrt(x*x + y*y);
 
     if(d > L1 + L2)
@@ -73,12 +70,6 @@ void Leg::moveFoot(float x, float y)
     shoulder = degrees(shoulder);
 
     shoulder += 90;
-
-    Serial.print("X: "); Serial.print(x);
-    Serial.print(" Y: "); Serial.println(y);
-
-    Serial.print("Shoulder: "); Serial.println(shoulder);
-    Serial.print("Knee: "); Serial.println(knee);
 
     setAngles(shoulder, knee);
 }

@@ -5,8 +5,8 @@ class Gait
 {
 public:
 
-    float stepLength = 40;
-    float stepHeight = 60;
+    float stepLength = 30;
+    float stepHeight = 30;
     float cycleTime  = 4000; // ms
 
     float getPhase(unsigned long time, float offset);

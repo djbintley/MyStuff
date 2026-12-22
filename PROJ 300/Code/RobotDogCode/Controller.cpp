@@ -1,7 +1,25 @@
 #include "Controller.h"
 
-State = 0;
+Robot robot;
+bool StartStopFlag;
+ControllerPtr myControllers[BP32_MAX_GAMEPADS];
 
+int State = 0;
+int Colour = 0;
+
+int r = 0;
+int g = 0;
+int b = 255;
+
+int bodyx = 0;
+int bodyy = -170;
+
+void Startup(){
+  robot.begin();
+  delay(500);
+  robot.stand();
+  robot.drive(0,0);
+}
 
 // This callback gets called any time a new gamepad is connected.
 // Up to 4 gamepads can be connected at the same time.
@@ -12,11 +30,9 @@ void onConnectedController(ControllerPtr ctl) {
       Serial.printf("CALLBACK: Controller is connected, index=%d\n", i);
       // Additionally, you can get certain gamepad properties like:
       // Model, VID, PID, BTAddr, flags, etc.
-      robot.drive(0,0);
-      robot.stand();
       State = 0;
+      StartStopFlag = true;
       ControllerProperties properties = ctl->getProperties();
-      Serial.printf("Controller model: %s, VID=0x%04x, PID=0x%04x\n", ctl->getModelName().c_str(), properties.vendor_id, properties.product_id);
       myControllers[i] = ctl;
       foundEmptySlot = true;
       break;
@@ -34,8 +50,9 @@ void onDisconnectedController(ControllerPtr ctl) {
   for (int i = 0; i < BP32_MAX_GAMEPADS; i++) {
     if (myControllers[i] == ctl) {
       Serial.printf("CALLBACK: Controller disconnected from index=%d\n", i);
-      robot.drive(0,0);
-      robot.stand();
+      //robot.drive(0,0);
+      //robot.stand();
+      StartStopFlag = true;
       myControllers[i] = nullptr;
       foundController = true;
       break;
@@ -46,8 +63,6 @@ void onDisconnectedController(ControllerPtr ctl) {
       Serial.println("CALLBACK: Controller disconnected, but not found in myControllers");
     }
 }
-
-
 
 // ========= SEE CONTROLLER VALUES IN SERIAL MONITOR ========= //
 
@@ -74,148 +89,129 @@ void dumpGamepad(ControllerPtr ctl) {
   );
 }
 
-
-
 // ========= GAME CONTROLLER ACTIONS SECTION ========= //
 
 void processGamepad(ControllerPtr ctl) {
-  // There are different ways to query whether a button is pressed.
-  // By query each button individually:
-  //  a(), b(), x(), y(), l1(), etc...
- 
-  //== PS4 X button = 0x0001 ==//
-  if (ctl->buttons() == 0x0001) {
-    // code for when X button is pushed
-  }
-  if (ctl->buttons() != 0x0001) {
-    // code for when X button is released
+
+  //DPAD UP
+  if (ctl->dpad() & 0x01) {
+    for(int i = 0; i <5; i++){
+      bodyy+=1;
+      robot.SetPos(bodyx, bodyy);
+      delay(10);
+    }
   }
 
-  //== PS4 Square button = 0x0004 ==//
-  if (ctl->buttons() == 0x0004) {
-    // code for when square button is pushed
-  }
-  if (ctl->buttons() != 0x0004) {
-  // code for when square button is released
-  }
-
-  //== PS4 Triangle button = 0x0008 ==//
-  if (ctl->buttons() == 0x0008) {
-    // code for when triangle button is pushed
-  }
-  if (ctl->buttons() != 0x0008) {
-    // code for when triangle button is released
+  //DPAD DOWN
+  if (ctl->dpad() & 0x02) {
+    for(int i = 0; i <5; i++){
+      bodyy-=1;
+      robot.SetPos(bodyx, bodyy);
+      delay(10);
+    }
   }
 
-  //== PS4 Circle button = 0x0002 ==//
-  if (ctl->buttons() == 0x0002) {
-    // code for when circle button is pushed
-  }
-  if (ctl->buttons() != 0x0002) {
-    // code for when circle button is released
-  }
-
-  //== PS4 Dpad UP button = 0x01 ==//
-  if (ctl->buttons() == 0x01) {
-    // code for when dpad up button is pushed
-  }
-  if (ctl->buttons() != 0x01) {
-    // code for when dpad up button is released
+  //DPAD RIGHT
+  if (ctl->dpad() & 0x04) {
+    for(int i = 0; i <5; i++){
+      bodyx-=1;
+      robot.SetPos(bodyx, bodyy);
+      delay(10);
+    }
   }
 
-  //==PS4 Dpad DOWN button = 0x02==//
-  if (ctl->buttons() == 0x02) {
-    // code for when dpad down button is pushed
-  }
-  if (ctl->buttons() != 0x02) {
-    // code for when dpad down button is released
-  }
-
-  //== PS4 Dpad LEFT button = 0x08 ==//
-  if (ctl->buttons() == 0x08) {
-    // code for when dpad left button is pushed
-  }
-  if (ctl->buttons() != 0x08) {
-    // code for when dpad left button is released
+  //DPAD LEFT
+  if (ctl->dpad() & 0x08) {
+    for(int i = 0; i <5; i++){
+      bodyx+=1;
+      robot.SetPos(bodyx, bodyy);
+      delay(10);
+    }
   }
 
-  //== PS4 Dpad RIGHT button = 0x04 ==//
-  if (ctl->buttons() == 0x04) {
-    // code for when dpad right button is pushed
-  }
-  if (ctl->buttons() != 0x04) {
-    // code for when dpad right button is released
+  //RIGHT BUMPER - STAND
+  if (ctl->buttons() & 0x0020) {
+    ctl->playDualRumble(0, 50, 0x80, 0x40);
+    robot.stand();
   }
 
-  //== PS4 R1 trigger button = 0x0020 ==//
-  if (ctl->buttons() == 0x0020) {
-    // code for when R1 button is pushed
-  }
-  if (ctl->buttons() != 0x0020) {
-    // code for when R1 button is released
+  //RIGHT JOYSTICK - WALKING
+  if((ctl->axisRY()) < -150){
+    robot.walk();
   }
 
-  //== PS4 R2 trigger button = 0x0080 ==//
-  if (ctl->buttons() == 0x0080) {
-    // code for when R2 button is pushed
-  }
-  if (ctl->buttons() != 0x0080) {
-    // code for when R2 button is released
+  //LEFT JOYSTICK - DRIVING
+  int x = ctl->axisX();
+  int y = ctl->axisY();
+
+  int deadzone = 50;
+
+  if (abs(x) < deadzone) x = 0;
+  if (abs(y) < deadzone) y = 0;
+
+  int forward = -y;
+  int turn = x;
+
+  turn    = turn * 0.5;
+  // scale to -255 to 255
+  forward = map(forward, -512, 512, -255, 255);
+  turn    = map(turn, -512, 512, -255, 255);
+
+  // differential drive
+  int left  = forward + turn;
+  int right = forward - turn;
+
+  // constrain
+  left  = constrain(left, -255, 255);
+  right = constrain(right, -255, 255);
+
+  robot.drive(left, right);
+
+  
+  //Print Values
+  static unsigned long lastPrint = 0;
+
+  if (millis() - lastPrint > 100){
+      dumpGamepad(ctl);
+      lastPrint = millis();
   }
 
-  //== PS4 L1 trigger button = 0x0010 ==//
-  if (ctl->buttons() == 0x0010) {
-    // code for when L1 button is pushed
-  }
-  if (ctl->buttons() != 0x0010) {
-    // code for when L1 button is released
-  }
 
-  //== PS4 L2 trigger button = 0x0040 ==//
-  if (ctl->buttons() == 0x0040) {
-    // code for when L2 button is pushed
+  //RAINBOW!!
+  if(Colour == 0){
+      r+=3;
+      if(r > 252)
+          Colour = 1;
   }
-  if (ctl->buttons() != 0x0040) {
-    // code for when L2 button is released
+  if(Colour == 1){
+      b-=3;
+      if(b < 3)
+          Colour = 2;
   }
+  if(Colour == 2){
+      g+=3;
+      if(g > 252)
+          Colour = 3;
+  }
+  if(Colour == 3){
+      r-=3;
+      if(r < 3)
+          Colour = 4;
+  }
+  if(Colour == 4){
+      b+=3;
+      if(b > 252)
+          Colour = 5;
+  }
+  if(Colour == 5){
+      g-=3;
+      if(g < 3)
+          Colour = 0;
+  }
+  ctl->setColorLED(r, g, b);
+  
 
-  //== LEFT JOYSTICK - UP ==//
-  if (ctl->axisY() <= -25) {
-    // code for when left joystick is pushed up
-    robot.drive(ctl->axisY(),ctl->axisY());
-  }
 
-  //== LEFT JOYSTICK - DOWN ==//
-  if (ctl->axisY() >= 25) {
-    // code for when left joystick is pushed down
-    robot.drive(ctl->axisY(),ctl->axisY());
-  }
-
-  //== LEFT JOYSTICK - LEFT ==//
-  if (ctl->axisX() <= -25) {
-    // code for when left joystick is pushed left
-  }
-
-  //== LEFT JOYSTICK - RIGHT ==//
-  if (ctl->axisX() >= 25) {
-    // code for when left joystick is pushed right
-  }
-
-  //== LEFT JOYSTICK DEADZONE ==//
-  if (ctl->axisY() > -25 && ctl->axisY() < 25 && ctl->axisX() > -25 && ctl->axisX() < 25) {
-    // code for when left joystick is at idle
-  }
-
-  //== RIGHT JOYSTICK - X AXIS ==//
-  if (ctl->axisRX()) {
-    // code for when right joystick moves along x-axis
-  }
-
-  //== RIGHT JOYSTICK - Y AXIS ==//
-  if (ctl->axisRY()) {
-  // code for when right joystick moves along y-axis
-  }
-  dumpGamepad(ctl);
 }
 
 

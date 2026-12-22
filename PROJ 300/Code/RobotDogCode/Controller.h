@@ -4,13 +4,15 @@
 #include <Bluepad32.h>
 #include "Robot.h"
 
-Robot robot;
 
-ControllerPtr myControllers[BP32_MAX_GAMEPADS];
+
+void Startup();
 
 void onConnectedController(ControllerPtr ctl);
 
 void onDisconnectedController(ControllerPtr ctl);
+
+void processControllers();
 
 
 

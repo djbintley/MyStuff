@@ -17,7 +17,7 @@ void Gait::getFootPosition(float phase, float& x, float& y)
     {
         // stance phase
         x = stepLength * (0.5 - phase);
-        y = -200;
+        y = -170;
     }
     else
     {
@@ -25,6 +25,6 @@ void Gait::getFootPosition(float phase, float& x, float& y)
         float t = (phase - 0.75) / 0.25;
 
         x = -stepLength/2 + t * stepLength;
-        y = -200 + stepHeight * sin(t * PI);
+        y = -170 + stepHeight * sin(t * PI);
     }
 }
